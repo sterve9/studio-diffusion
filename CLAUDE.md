@@ -212,7 +212,7 @@ Deux références sur cette machine, à lire avant d'écrire :
   le plan de la séance en cours.
 
 - **Un exemple abouti sur un projet extérieur** —
-  `C:/Dev/02_Développement/crm-prospection-ingrid/docs/methode/`
+  `C:/Projets/2-construire-les-solutions/prospection-google-maps/docs/methode/`
   La méthode y est appliquée en entier. **C'est le meilleur modèle.**
 
 ⚠️ Ces deux dépôts se **lisent**, ne se modifient pas depuis ce projet.
