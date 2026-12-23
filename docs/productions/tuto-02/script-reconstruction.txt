@@ -1,0 +1,372 @@
+﻿SCRIPT DE RECONSTRUCTION — TUTO 02
+"Ton tableau te dit qui relancer aujourd'hui"
+
+Construit et verifie a l'ecran les 09, 10 et 11/09/2026.
+Rejoue a blanc le 11/09/2026 a 5h — ce test a corrige cinq
+points de ce script. Le refaire avant chaque enregistrement.
+
+ORDRE DE TRAVAIL
+  1. Reconstruire en off avec ce script
+  2. Si tout tombe juste -> rejouer la meme scene en enregistrant
+  3. Poser la voix off APRES, sur la duree reelle de la timeline
+=================================================================
+
+
+== AVANT TOUT : LES DATES SONT MOBILES ==========================
+
+Ce tableau contient AUJOURDHUI(). Il se recalcule chaque nuit.
+Deux nuits de suite ont deja casse la demo.
+
+  J = le jour ou tu reconstruis / enregistres.
+
+  Ligne 2  Boulangerie Le Fournil   J - 12
+  Ligne 3  Studio Pilates Move      J - 11
+  Ligne 4  Garage Central           J - 10
+  Ligne 5  Coiffure Eclat           J - 9
+  Ligne 6  Cafe des Arts            J - 4      <-- LA PLUS SENSIBLE
+  Ligne 7  Fleurs & Cie             J          (aujourd'hui)
+
+Les dates sont croissantes de haut en bas. C'est voulu : un
+tableau qui a l'air desordonne a l'ecran decredibilise, meme
+quand la donnee est juste.
+
+/!\ J-4 pour Cafe des Arts est la seule position qui tient les
+    trois etats a la fois :
+       avec +7  ->  J+3  ->  eteint  (l'ancienne formule le rate)
+       avec +3  ->  J-1  ->  ORANGE  (la regle le rattrape)
+       avec +6  ->  J+2  ->  eteint  (tu relaches, il ressort)
+
+
+== PHASE 0 — LA LOCALE. NE PAS SAUTER. ==========================
+
+Fichier > Parametres > Parametres regionaux > France
+Renommer l'onglet : Relance
+
+/!\ Par defaut Sheets lit MOIS/JOUR.
+    30/08/2026 -> le mois 30 n'existe pas -> reste du TEXTE
+    01/09/2026 -> devient le 9 janvier, EN SILENCE
+
+Consequence : le separateur des formules devient le
+POINT-VIRGULE ";" et non la virgule.
+
+
+== PHASE 1 — LES COLONNES =======================================
+
+Ligne 1, en gras, centre :
+
+  A Nom              D Statut
+  B Contact          E Prochaine relance
+  C Dernier contact  F A relancer
+
+/!\ C'est bien "Dernier contact", pas "Prochain contact".
+    C'est la date du dernier appel passe ; la formule en
+    deduit le prochain. Se tromper de titre rend la colonne
+    E incomprehensible.
+
+D reste vide jusqu'a la phase 8. C'est voulu.
+
+
+== PHASE 2 — LES SIX PROSPECTS ==================================
+
+  Boulangerie Le Fournil   contact@lefournil.fr       J-12
+  Studio Pilates Move      06 12 34 56 78             J-11
+  Garage Central           garage.central@gmail.com   J-10
+  Coiffure Éclat           coiffureclat@gmail.com     J-9
+  Café des Arts            bonjour@cafedesarts.fr     J-4
+  Fleurs & Cie             06 98 76 54 32             J
+
+/!\ Les accents : "Café des Arts", "Coiffure Éclat".
+    Aucune formule ne les lit, mais ils sont a l'ecran
+    pendant quatre minutes.
+
+/!\ Elargir la colonne A. A sa largeur par defaut, elle
+    tronque "Boulangerie Le Fournil" en "Boulangerie Le
+    Fourn". Double-clic sur la bordure droite de l'en-tete.
+
+--- LE PIEGE QUE PERSONNE N'ENSEIGNE ---
+
+Regarde ou les dates se collent :
+
+  A DROITE  ->  Sheets a compris une date          OK
+  A GAUCHE  ->  c'est du TEXTE, ca ne
+                s'additionnera jamais              STOP
+
+Aucun reglage, aucun message. Le tableur le dit par
+l'alignement, tout seul.
+
+A DIRE : "Avant d'ecrire la moindre formule, je regarde ou
+  mes dates se collent. A droite c'est une date. A gauche
+  c'est du texte, et rien ne marchera."
+
+
+== PHASE 3 — LA FORMULE DE DEPART (celle qu'on va casser) =======
+
+E2 :
+  =ARRAYFORMULA(SI(C2:C="";"";C2:C+7))
+
+/!\ PIEGE : la colonne affiche 46271, 46272, 46273...
+    Ce ne sont pas des erreurs. C'est le NOMBRE DE JOURS
+    depuis l'origine du tableur. ARRAYFORMULA a efface le
+    format des cellules.
+
+    Correctif : selectionner la colonne E
+                Format > Nombre > Date
+
+A DIRE : "Une date, pour un tableur, c'est un nombre. 46271,
+  c'est le nombre de jours depuis 1899. Personne ne le sait
+  tant qu'il ne l'a pas vu ecrit comme ca."
+
+
+== PHASE 4 — LA COLONNE "A RELANCER" ============================
+
+F2 :
+  =ARRAYFORMULA(SI(E2:E="";"";SI(E2:E<=AUJOURDHUI();"A RELANCER";"")))
+
+
+== PHASE 5 — L'ORANGE, ET LE PROBLEME APPARAIT ==================
+
+  1. Selectionner A2:F200
+  2. Format > Mise en forme conditionnelle
+  3. Tout en bas : "La formule personnalisee est"
+  4. Formule :  =$F2="A RELANCER"
+  5. Style : fond ORANGE de la 2e rangee du selecteur
+             (les teintes franches, sous les gris)
+             texte NOIR
+             GRAS
+
+/!\ Les pastels par defaut de Google disparaissent apres
+    compression, sur un telephone, en cadre vertical. Le
+    gras, lui, survit au reencodage. (Herite du tuto 01.)
+
+/!\ Verifier "Appliquer a la plage" A CHAQUE nouvelle regle.
+    Sheets le pre-remplit avec la selection du moment.
+
+A DIRE sur le $ : "Le dollar devant le F, c'est tout le
+  secret. Il dit : regarde toujours la colonne A relancer,
+  quelle que soit la case."
+
+>>> CE QUE TU DOIS VOIR MAINTENANT <<<
+
+  Boulangerie      J-5   ORANGE
+  Studio Pilates   J-4   ORANGE
+  Garage Central   J-3   ORANGE   <-- c'est un CLIENT
+  Coiffure Eclat   J-2   ORANGE   <-- il est PERDU
+  Cafe des Arts    J+3   -        <-- il faudrait le rappeler
+  Fleurs & Cie     J+7   -
+
+C'EST LE PROBLEME DE LA VIDEO. Le tableau reclame un client
+acquis et un prospect perdu, et laisse filer le seul qu'il
+fallait rappeler.
+
+
+== PHASE 6 — LE TABLEAU DE REGLES ===============================
+
+Colonne G : clic droit sur l'en-tete > Redimensionner > 25
+  Une gouttiere fine. A gauche les donnees, a droite les
+  regles. Le spectateur comprend sans qu'on le dise.
+
+  H1 Statut          I1 Délai (jours)     <- en gras
+  H2 À contacter     I2 (VIDE)
+  H3 Contacté        I3 3
+  H4 En discussion   I4 7
+  H5 Client          I5 (VIDE)
+  H6 Perdu           I6 (VIDE)
+
+/!\ LES CASES VIDES RESTENT VIDES. Pas de 0, pas de tiret.
+    Un 0 n'est pas "rien" : date + 0 = la date elle-meme,
+    valable, dans le passe -> la ligne s'allume.
+
+/!\ Verifier que 3 et 7 sont colles a DROITE.
+
+/!\ LES ACCENTS COMPTENT ICI, VRAIMENT : "Contacté",
+    "À contacter". Ce qui est tape dans H devient la source
+    du menu deroulant ET la cle de recherche de RECHERCHEV.
+    Un accent manquant -> #N/A.
+
+
+== PHASE 7 — LE MENU DEROULANT, ALIMENTE PAR LE TABLEAU =========
+
+  1. Case de nom (en haut a gauche) : taper D2:D200, Entree
+  2. Donnees > Validation des donnees
+  3. + Ajouter une regle
+  4. Verifier "Appliquer a la plage" : Relance!D2:D200
+  5. Criteres > "Menu deroulant (depuis une plage)"
+
+     /!\ PAS "Menu deroulant" tout court, juste au-dessus.
+         Celle-la fait taper les choix a la main.
+
+  6. Plage :  =$H$2:$H$6
+     Les $ verrouillent. Sans eux, la ligne 3 irait chercher
+     ses choix en H3:H7.
+
+  7. Options avancees > Si les donnees ne sont pas valides
+     -> REFUSER LA SAISIE
+
+     /!\ Par defaut : "Afficher un avertissement", qui met un
+         triangle rouge ET GARDE QUAND MEME la valeur.
+
+  8. Style d'affichage : Chip
+  9. OK
+
+TEST : taper "bonjour" dans D2 -> Sheets doit REFUSER.
+
+A DIRE : "Les choix du menu, je ne les tape pas. Je les fais
+  lire dans mon tableau. Un seul endroit a maintenir."
+
+
+== PHASE 8 — REMPLIR LES STATUTS ================================
+
+  D2 Contacté        D5 Perdu
+  D3 En discussion   D6 Contacté
+  D4 Client          D7 Contacté
+
+>>> RIEN NE BOUGE. C'EST NORMAL. <<<
+
+La formule dit toujours +7, elle ne regarde pas encore la
+colonne Statut. On vient de poser l'information, on ne l'a
+pas branchee.
+
+A DIRE : "J'ai rempli les statuts et rien n'a bouge. Normal :
+  ma formule ne les regarde pas encore."
+
+/!\ "À contacter" n'est utilise sur aucune ligne, volontai-
+    rement : un prospect a contacter n'a pas de dernier
+    contact. Il reste dans le tableau parce qu'il existera
+    dans le systeme complet.
+
+
+== PHASE 9 — LA FORMULE QUI LIT LE TABLEAU ======================
+
+/!\ AVANT DE COLLER : la colonne Statut doit etre remplie.
+    Si RIEN ne s'affiche apres Entree, c'est que D est vide.
+    Ce n'est pas un bug : c'est la question 1 qui fait son
+    travail. Retourne a la phase 8.
+    (Erreur commise pendant le test a blanc du 11/09.)
+
+E2, remplacer entierement par :
+
+=ARRAYFORMULA(SI((C2:C="")+(D2:D="");"";SI(RECHERCHEV(D2:D;$H$2:$I$6;2;FAUX)="";"";C2:C+RECHERCHEV(D2:D;$H$2:$I$6;2;FAUX))))
+
+ELLE POSE TROIS QUESTIONS :
+  1. Il manque la date ou le statut ?      -> n'ecris rien
+  2. Le delai est vide ? (Client, Perdu)   -> n'ecris rien
+  3. Sinon                                 -> date + delai
+
+RECHERCHEV, LES QUATRE ARGUMENTS :
+  "Client"     ce que je cherche
+  $H$2:$I$6    ou je cherche
+               /!\ elle cherche UNIQUEMENT dans la colonne de
+                   GAUCHE. Statuts a gauche, delais a droite.
+                   Jamais l'inverse.
+  2            rends-moi la 2e colonne de la plage
+  FAUX         correspondance EXACTE
+               /!\ sans FAUX, elle prend le voisin le plus
+                   proche et rend un resultat faux SANS RIEN
+                   SIGNALER.
+
+POURQUOI RECHERCHEV EST ECRITE DEUX FOIS : une fois pour
+  tester le resultat, une fois pour l'utiliser. Une formule
+  n'a pas de memoire entre les deux.
+
+POURQUOI "+" ET PAS "OU" : dans une ARRAYFORMULA, OU()
+  ecrase les 200 lignes en UNE seule reponse. Le "+"
+  travaille ligne par ligne : VRAI vaut 1, FAUX vaut 0.
+
+>>> CE QUE TU DOIS VOIR BASCULER <<<
+
+                   AVANT (+7)       APRES (la regle)
+  Boulangerie      J-5  ORANGE  ->  J-9  ORANGE  (la date recule)
+  Studio Pilates   J-4  ORANGE  ->  J-4  ORANGE  (NE BOUGE PAS)
+  Garage Central   J-3  ORANGE  ->  VIDE, S'ETEINT
+  Coiffure Eclat   J-2  ORANGE  ->  VIDE, S'ETEINT
+  Cafe des Arts    J+3  -       ->  J-1  ORANGE, S'ALLUME
+  Fleurs & Cie     J+7  -       ->  J+3  -
+
+DEUX S'ETEIGNENT, UNE S'ALLUME, EN UN SEUL ENTREE.
+
+Les deux extinctions sont sur des lignes VOISINES (4 et 5) et
+l'allumage juste en dessous (6). Toute l'action tient au
+centre du cadre.
+
+Studio Pilates qui ne bouge PAS est important : il prouve que
+le 7 n'est pas sorti du chapeau, c'est le tableau qui commande.
+
+L'ORANGE DOIT ETRE SUR LES LIGNES 2, 3 ET 6. Exactement.
+
+
+== PHASE 10 — LA DEMONSTRATION QUI VEND LA VIDEO ================
+
+Case I3 (le delai de "Contacté") : remplacer 3 par 6.
+
+  Boulangerie     J-9  ->  J-6   ORANGE
+  Cafe des Arts   J-1  ->  J+2   S'ETEINT
+  Fleurs & Cie    J+3  ->  J+6   -
+
+Trois dates recalculees. Une ligne qui s'eteint.
+ZERO FORMULE TOUCHEE.
+
+Puis remettre 3.
+
+A DIRE : "Je trouve que relancer au bout de 3 jours c'est
+  trop agressif ? Je mets 6. Voila. Trois dates recalculees,
+  une ligne qui s'eteint. Je n'ai pas touche a une seule
+  formule."
+
+  "C'est ca la difference entre bricoler un tableur et
+  construire un systeme : la regle vit dans un tableau, pas
+  dans une formule."
+
+
+== CHECKLIST DES 2 MINUTES AVANT D'ENREGISTRER ==================
+
+  [ ] Locale France verifiee
+  [ ] C6 = aujourd'hui - 4   (Cafe des Arts)
+  [ ] C7 = aujourd'hui       (Fleurs & Cie)
+  [ ] I3 = 3   et pas 6
+  [ ] D4 = Client, D5 = Perdu
+  [ ] Orange sur les lignes 2, 3 et 6 — et nulle part ailleurs
+  [ ] Colonne A assez large : "Boulangerie Le Fournil" entier
+  [ ] Colonnes H et I dans le cadre
+  [ ] Aucune cellule de test qui traine
+  [ ] PAPIER ET CRAYON pour compter les prises
+
+
+== CE QU'IL NE FAUT PAS DIRE ====================================
+
+  X  Ne pas presenter "+7 jours" comme la solution.
+     C'est le probleme de depart.
+  X  Ne pas detailler la formule parenthese par parenthese.
+     Dire les trois questions.
+  X  Ne pas parler des quatre onglets du systeme complet.
+     Cette video tient seule.
+
+UNE PHRASE QUI VAUT LE DETOUR, trouvee le 11/09 :
+  "Si la colonne Dernier contact etait triee, tu n'aurais pas
+   besoin de cette feuille — tu lirais de haut en bas. C'est
+   parce qu'elle est en desordre que la couleur sert."
+
+
+== LES SEPT PIEGES TROUVES EN CONSTRUISANT (09-11/09/2026) ======
+
+Aucun n'etait dans un brouillon.
+
+  1. Inserer une colonne : Sheets reecrit tout seul les
+     formules qui visaient la colonne deplacee, et laisse
+     celles qui visaient une colonne immobile.
+  2. Une etiquette qui commence par "=" devient une formule.
+  3. RECHERCHEV sur une case vide rend 0, pas "rien".
+     C'est ce qui laissait le client acquis allume.
+  4. RECHERCHEV sans FAUX ment en silence.
+  5. OU() ne fonctionne pas dans une ARRAYFORMULA.
+  6. AUJOURDHUI() fait changer le tableau chaque nuit.
+     Deux nuits de suite ont casse la demo.
+  7. Une colonne trop etroite tronque un nom sans rien dire.
+
+
+== LE COMPTEUR DE PRISES ========================================
+
+Une barre sur le papier a chaque relance du teleprompteur.
+
+Ce n'est pas decoratif : c'est la seule mesure qui dira si J1
+sert a quelque chose. Le tournage du 07/09 n'a jamais ete
+compte, et sans ce chiffre il n'y a aucun point de comparaison.
