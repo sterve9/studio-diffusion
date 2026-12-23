@@ -70,8 +70,8 @@ D reste vide jusqu'a la phase 8. C'est voulu.
 
   Boulangerie Le Fournil   contact@lefournil.fr       J-12
   Studio Pilates Move      06 12 34 56 78             J-11
-  Garage Central           garage.central@gmail.com   J-10
-  Coiffure Éclat           coiffureclat@gmail.com     J-9
+  Garage Central           garage.central@example.com J-10
+  Coiffure Éclat           coiffureclat@example.com   J-9
   Café des Arts            bonjour@cafedesarts.fr     J-4
   Fleurs & Cie             06 98 76 54 32             J
 

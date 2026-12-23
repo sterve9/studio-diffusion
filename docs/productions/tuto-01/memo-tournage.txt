@@ -84,7 +84,7 @@ A COLLER EN A2 AVEC Ctrl+Shift+V :
 
 Boulangerie Le Fournil	contact@lefournil.fr
 Studio Pilates Move	06 12 34 56 78
-Garage Central	garage.central@gmail.com
+Garage Central	garage.central@example.com
 Fleurs & Cie	06 98 76 54 32
 Café des Arts	bonjour@cafedesarts.fr
 
